@@ -3,7 +3,8 @@
 Sargam AI – One-Command Launcher
 =================================
 Usage:
-    python run.py
+    python run.py          # light install – great for solo singing
+    python run.py --full   # + Demucs vocal separation & CREPE (full songs)
 
 This script:
   1. Checks/installs Python dependencies
@@ -59,23 +60,25 @@ def check_prerequisites():
         sys.exit(1)
 
 
-def install_backend_deps():
+def install_backend_deps(full: bool):
     print("📦  Installing Python dependencies…")
-    pip = sys.executable + " -m pip"
-    # Install torch CPU first
     subprocess.run(
-        [sys.executable, "-m", "pip", "install",
-         "torch==2.2.2", "torchaudio==2.2.2",
-         "--index-url", "https://download.pytorch.org/whl/cpu",
-         "--quiet"],
-        check=True
+        [sys.executable, "-m", "pip", "install", "-r",
+         str(BACKEND_DIR / "requirements.txt"), "--quiet"],
+        check=True,
     )
-    subprocess.run(
-        [sys.executable, "-m", "pip", "install",
-         "-r", str(BACKEND_DIR / "requirements.txt"),
-         "--quiet"],
-        check=True
-    )
+    if full:
+        print("📦  Installing ML extras (torch, Demucs, CREPE) – this is large…")
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "torch", "torchaudio",
+             "--index-url", "https://download.pytorch.org/whl/cpu", "--quiet"],
+            check=True,
+        )
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-r",
+             str(BACKEND_DIR / "requirements-ml.txt"), "--quiet"],
+            check=True,
+        )
     print("✓  Python dependencies installed\n")
 
 
@@ -94,7 +97,7 @@ def start_backend():
     env["PYTHONUNBUFFERED"] = "1"
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "main:app",
-         "--host", "0.0.0.0", "--port", "8000", "--reload"],
+         "--host", "127.0.0.1", "--port", "8000", "--reload"],
         cwd=str(BACKEND_DIR),
         env=env,
     )
@@ -125,7 +128,7 @@ def main():
     check_prerequisites()
 
     # Install deps
-    install_backend_deps()
+    install_backend_deps(full="--full" in sys.argv)
     install_frontend_deps()
 
     # Start services

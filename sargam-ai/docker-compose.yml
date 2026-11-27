@@ -1,17 +1,17 @@
-version: "3.9"
-
 services:
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
+      args:
+        FULL: "1"          # set to "0" for a small image without Demucs/CREPE
     container_name: sargam-backend
     ports:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
+      - MAX_UPLOAD_MB=50
     volumes:
-      - ./backend:/app
+      - model-cache:/root/.cache   # keep downloaded model weights between runs
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -23,16 +23,14 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: http://localhost:8000
     container_name: sargam-frontend
     ports:
       - "3000:3000"
-    environment:
-      - REACT_APP_BACKEND_URL=http://localhost:8000
     depends_on:
       - backend
     restart: unless-stopped
 
-networks:
-  default:
-    name: sargam-network
+volumes:
+  model-cache:

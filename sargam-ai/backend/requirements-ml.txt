@@ -1,0 +1,7 @@
+# Optional upgrades – install after requirements.txt
+#   demucs     : separates the voice from instruments (for full songs)
+#   torchcrepe : neural pitch tracker, more robust than pyin
+# Install torch first for CPU:  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+demucs>=4.0.1
+torchcrepe>=0.0.22
+# essentia  # optional: research-grade tonic detection (Linux/macOS wheels)

@@ -1,11 +1,8 @@
-fastapi==0.111.0
-uvicorn[standard]==0.29.0
-python-multipart==0.0.9
-numpy==1.26.4
-librosa==0.10.2
-soundfile==0.12.1
-scipy==1.13.0
-basic-pitch==0.3.3
-demucs==4.0.1
-torch==2.2.2
-torchaudio==2.2.2
+# Core – enough to run Sargam AI on solo singing (pyin pitch tracking)
+fastapi>=0.111,<1
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy>=1.26
+scipy>=1.11
+librosa>=0.10.2
+soundfile>=0.12
